@@ -1,86 +1,105 @@
 {% extends 'base.html' %}
+
 {% block content %}
-<div class="max-w-3xl mx-auto bg-white shadow-xl rounded-lg overflow-hidden my-10">
-    <div class="bg-indigo-600 px-6 py-4">
-        <h2 class="text-white text-2xl font-bold">Mi Ficha de Egresado</h2>
-        <p class="text-indigo-200 text-sm">Esta información es gestionada por la universidad.</p>
-    </div>
-    <div class="p-6 space-y-6">
-
-        {# --- SECCIÓN 1: DATOS PERSONALES BÁSICOS --- #}
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 border-b pb-4">
-            <div>
-                <label class="block text-sm font-medium text-gray-500">Nombres</label>
-                <p class="text-lg text-gray-900 font-semibold">{{ egresado.user.first_name }} {{ egresado.user.last_name }}</p>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    
+    <div class="lg:col-span-1 space-y-6">
+        <div class="bg-white rounded-xl shadow-lg p-6 text-center border border-gray-100">
+            <div class="w-24 h-24 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center text-3xl font-bold mx-auto mb-4">
+                {{ egresado.user.first_name|slice:":1" }}{{ egresado.user.last_name|slice:":1" }}
             </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-500">DNI / Código</label>
-                <p class="text-lg text-gray-900">{{ egresado.dni }}</p>
-            </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-500">Teléfono</label>
-                <p class="text-lg text-gray-900">{{ egresado.telefono|default:"N/A" }}</p>
-            </div>
-        </div>
-
-        {# --- SECCIÓN 2: ENLACES A DOCUMENTOS (NUEVOS CAMPOS) --- #}
-        <h3 class="text-xl font-semibold text-gray-700 pt-2">Enlaces y Contacto Profesional</h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <h2 class="text-xl font-bold text-gray-800">{{ egresado.user.first_name }} {{ egresado.user.last_name }}</h2>
+            <p class="text-gray-500 text-sm mb-2">{{ egresado.user.email }}</p>
+            <p class="text-gray-400 text-xs font-mono mb-4">DNI: {{ egresado.dni }}</p>
             
-            {# Enlace de LinkedIn #}
-            <div>
-                <label class="block text-sm font-medium text-gray-500">Perfil de LinkedIn</label>
-                {% if egresado.linkedin_link %}
-                    <a href="{{ egresado.linkedin_link }}" target="_blank" class="text-indigo-600 hover:text-indigo-800 font-medium truncate block">
-                        🔗 Ver Perfil
-                    </a>
-                {% else %}
-                    <p class="text-gray-500 text-sm italic">No registrado</p>
-                {% endif %}
-            </div>
-
-            {# Enlace a CV (PDF) #}
-            <div>
-                <label class="block text-sm font-medium text-gray-500">Curriculum Vitae (CV)</label>
-                {% if egresado.cv_pdf_link %}
-                    <a href="{{ egresado.cv_pdf_link }}" target="_blank" class="text-green-600 hover:text-green-800 font-medium truncate block">
-                        📄 Descargar CV
-                    </a>
-                {% else %}
-                    <p class="text-gray-500 text-sm italic">No registrado</p>
-                {% endif %}
-            </div>
-
+            <a href="{% url 'perfil_editar' %}" class="block w-full py-2 px-4 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-sm font-semibold transition">
+                ✏️ Editar Datos de Contacto
+            </a>
         </div>
 
-        {# --- SECCIÓN 3: DATOS LABORALES (Originales) --- #}
-        <h3 class="text-xl font-semibold text-gray-700 pt-2 border-t mt-6">Información Laboral</h3>
-        <div class="grid grid-cols-2 gap-4">
-            <div>
-                <label class="block text-sm font-medium text-gray-500">Empresa Actual</label>
-                <p class="text-lg text-gray-900">{{ egresado.empresa_actual|default:"Sin registrar" }}</p>
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-100">
+            <div class="bg-red-600 px-4 py-3 border-b border-red-700 flex justify-between items-center">
+                <h3 class="text-white font-bold flex items-center gap-2">
+                    🔔 Notificaciones
+                </h3>
+                <span class="bg-white text-red-600 text-xs font-bold px-2 py-0.5 rounded-full">
+                    {{ notificaciones.count }}
+                </span>
             </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-500">Cargo</label>
-                <p class="text-lg text-gray-900">{{ egresado.cargo|default:"-" }}</p>
-            </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-500">Salario (Referencial)</label>
-                {# Usamos floatcomma para un formato legible de decimales #}
-                <p class="text-lg text-gray-900">
-                    {% if egresado.salario %}
-                        $ {{ egresado.salario|floatformat:2 }}
-                    {% else %}
-                        N/A
+            
+            <div class="divide-y divide-gray-100 max-h-96 overflow-y-auto bg-gray-50">
+                {% for noti in notificaciones %}
+                <div class="p-4 hover:bg-white transition duration-150 relative group">
+                    <div class="flex justify-between items-start">
+                        <p class="text-sm font-bold text-gray-800">{{ noti.titulo }}</p>
+                        <span class="text-[10px] text-gray-400">{{ noti.fecha_envio|date:"d/m" }}</span>
+                    </div>
+                    
+                    <div class="text-sm text-gray-600 mt-1 break-words">
+                        {{ noti.mensaje|urlize }}
+                    </div>
+                    
+                    {% if not noti.leido %}
+                        <span class="absolute top-4 right-2 h-2 w-2 bg-red-500 rounded-full" title="No leído"></span>
                     {% endif %}
+                </div>
+                {% empty %}
+                <div class="p-8 text-center">
+                    <p class="text-4xl mb-2">📭</p>
+                    <p class="text-gray-500 text-sm">No tienes notificaciones nuevas.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="lg:col-span-2">
+        <div class="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
+            <div class="border-b border-gray-100 px-6 py-4 bg-gray-50">
+                <h3 class="text-lg font-bold text-gray-800">Información Laboral</h3>
+                <p class="text-sm text-gray-500">Información validada por la universidad.</p>
+            </div>
+            
+            <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-gray-50 p-4 rounded-lg border border-gray-100">
+                    <label class="block text-xs font-bold text-gray-400 uppercase tracking-wide mb-1">Empresa Actual</label>
+                    <p class="text-lg font-medium text-gray-900">{{ egresado.empresa_actual|default:"Sin registrar" }}</p>
+                </div>
+
+                <div class="bg-gray-50 p-4 rounded-lg border border-gray-100">
+                    <label class="block text-xs font-bold text-gray-400 uppercase tracking-wide mb-1">Cargo / Puesto</label>
+                    <p class="text-lg font-medium text-gray-900">{{ egresado.cargo|default:"-" }}</p>
+                </div>
+
+                <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 uppercase tracking-wide mb-1">LinkedIn</label>
+                        {% if egresado.linkedin_link %}
+                            <a href="{{ egresado.linkedin_link }}" target="_blank" class="text-indigo-600 hover:underline flex items-center gap-1">
+                                🔗 Ver Perfil
+                            </a>
+                        {% else %}
+                            <span class="text-gray-400 italic text-sm">No registrado</span>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 uppercase tracking-wide mb-1">Curriculum Vitae</label>
+                        {% if egresado.cv_pdf_link %}
+                            <a href="{{ egresado.cv_pdf_link }}" target="_blank" class="text-green-600 hover:underline flex items-center gap-1">
+                                📄 Descargar PDF
+                            </a>
+                        {% else %}
+                            <span class="text-gray-400 italic text-sm">No registrado</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-blue-50 px-6 py-4 border-t border-blue-100">
+                <p class="text-sm text-blue-800">
+                    ℹ️ <strong>Nota:</strong> Para actualizar tu situación laboral (Empresa/Cargo), debes esperar a la próxima <strong>Encuesta de Seguimiento</strong> enviada por el administrador.
                 </p>
             </div>
-        </div>
-        
-        <div class="bg-blue-50 p-4 rounded-lg border border-blue-100 mt-6">
-            <p class="text-sm text-blue-800 text-center">
-                ℹ️ Si deseas actualizar esta información, por favor utiliza la opción **<a href="{% url 'perfil_editar' %}" class="font-bold underline hover:text-blue-900">Editar Perfil</a>** o contacta al administrador.
-            </p>
         </div>
     </div>
 </div>

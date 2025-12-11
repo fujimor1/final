@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib.auth.models import User
 from django.db import transaction
-from .models import Egresado, Encuesta, Pregunta
+from .models import Egresado, Encuesta
 
 # ====================================================================
 # MIXIN DE ESTILOS
@@ -14,37 +14,38 @@ class TailwindMixin:
         for field in self.fields:
             # Puedes ajustar esta clase según el tipo de campo si es necesario
             self.fields[field].widget.attrs.update({
-                'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 mb-2'
+                'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 mb-2 shadow-sm'
             })
 
 # ====================================================================
-# 1. FORMULARIO PARA CREAR EGRESADOS (ADMIN)
+# 1. FORMULARIO PARA CREAR EGRESADOS (ADMIN) - HU01
 # ====================================================================
 
 class AdminUserCreationForm(TailwindMixin, forms.Form):
     """
     Formulario para que el ADMIN cree un nuevo Usuario y su perfil Egresado asociado.
-    Usa forms.Form para manejar la creación de dos modelos (User y Egresado).
+    HU01: Crea User (DNI=Username, DNI=Password) y Egresado.
     """
     # Campos para el modelo User
-    dni = forms.CharField(max_length=8, label="DNI (Será el usuario y contraseña)", help_text="Usado como username y contraseña inicial.")
+    dni = forms.CharField(max_length=20, label="DNI (Será el usuario y contraseña)", help_text="Usado como username y contraseña inicial.")
     nombres = forms.CharField(max_length=100, label="Nombres")
     apellidos = forms.CharField(max_length=100, label="Apellidos")
     email = forms.EmailField(label="Correo Electrónico")
     
     # Campos para el modelo Egresado
-    telefono = forms.CharField(max_length=15, label="Teléfono")
+    telefono = forms.CharField(max_length=15, label="Teléfono", required=False) # Hacemos opcional
     
-    # Datos laborales iniciales
+    # Datos laborales iniciales (opcionales al crear)
     empresa_actual = forms.CharField(max_length=100, required=False, label="Empresa Actual")
     cargo = forms.CharField(max_length=100, required=False, label="Cargo")
 
     def clean_dni(self):
         dni = self.cleaned_data.get('dni')
+        if not dni.isdigit():
+             raise forms.ValidationError("El DNI debe contener solo números.")
         if User.objects.filter(username=dni).exists():
             raise forms.ValidationError("Ya existe un usuario con este DNI.")
-        if Egresado.objects.filter(dni=dni).exists():
-            raise forms.ValidationError("Ya existe un perfil de egresado con este DNI.")
+        # La validación de Egresado se omite ya que el DNI no es unique en el modelo.
         return dni
 
     @transaction.atomic
@@ -66,26 +67,25 @@ class AdminUserCreationForm(TailwindMixin, forms.Form):
             user=user,
             dni=data['dni'],
             telefono=data['telefono'],
-            empresa_actual=data['empresa_actual'], # Corregido: Coincide con el campo del modelo
+            # ✅ CORREGIDO: El campo del formulario 'empresa_actual' coincide con el campo del modelo
+            empresa_actual=data['empresa_actual'], 
             cargo=data['cargo']
         )
         return egresado
 
 # ====================================================================
-# 2. FORMULARIO PARA EDITAR PERFIL (EGRESADO)
+# 2. FORMULARIO PARA EDITAR PERFIL (EGRESADO) - HU02
 # ====================================================================
 
 class EgresadoProfileForm(TailwindMixin, forms.ModelForm):
     """
-    Formulario utilizado por el Egresado para editar su propia información,
-    incluyendo los campos de enlaces.
+    Formulario utilizado por el Egresado para editar su propia información.
     """
     class Meta:
         model = Egresado
         
-        # 🔑 CAMPOS EDITABLES POR EL EGRESADO
+        # 🔑 CAMPOS EDITABLES POR EL EGRESADO (Incluye laboral/contacto/enlaces)
         fields = [
-            'dni', # Si el DNI es editable (Generalmente no se recomienda, pero se mantiene si lo necesitas)
             'telefono', 
             'linkedin_link', 
             'cv_pdf_link', 
@@ -94,15 +94,13 @@ class EgresadoProfileForm(TailwindMixin, forms.ModelForm):
             'salario',
         ]
         
-        # 🔑 Widgets para hacer campos de solo lectura si es necesario
+        # Configuramos DNI como campo de solo lectura
         widgets = {
-             # Ejemplo: Si el DNI no debe ser editado por el egresado
-             'dni': forms.TextInput(attrs={'readonly': 'readonly'}),
+             'dni': forms.TextInput(attrs={'readonly': 'readonly'}), 
         }
         
-        # Opcional: Personalizar etiquetas
+        # Personalizar etiquetas
         labels = {
-            'dni': 'DNI',
             'telefono': 'Número de Teléfono',
             'linkedin_link': 'Enlace a LinkedIn',
             'cv_pdf_link': 'Enlace a CV (PDF)',
@@ -127,5 +125,4 @@ class CrearEncuestaForm(TailwindMixin, forms.ModelForm):
 # 4. FORMULARIO DINÁMICO DE RESPUESTA (Solo Placeholder)
 # ====================================================================
 
-# Se mantiene el comentario: el formulario para responder encuestas
-# es mejor generarlo dinámicamente en la vista.
+# El formulario para responder encuestas se genera dinámicamente en views.py.

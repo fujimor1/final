@@ -8,20 +8,51 @@
         {% csrf_token %}
         
         {% for pregunta in encuesta.preguntas.all %}
-        <div class="mb-6">
-            <label class="block text-lg font-medium text-gray-900 mb-2">
-                {{ forloop.counter }}. {{ pregunta.texto_pregunta }}
+        <div class="mb-6 p-4 border border-gray-200 rounded-lg bg-gray-50">
+            <label class="block text-lg font-bold text-gray-900 mb-3">
+                {{ pregunta.orden }}. {{ pregunta.texto_pregunta }}
             </label>
-            <textarea 
-                name="pregunta_{{ pregunta.id }}" 
-                rows="3" 
-                class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
-                required
-            ></textarea>
+            
+            {% if pregunta.tipo_pregunta == 'text' %}
+                <textarea 
+                    name="pregunta_{{ pregunta.id }}" 
+                    rows="4" 
+                    class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                    placeholder="Escribe tu respuesta aquí..."
+                ></textarea>
+            
+            {% elif pregunta.tipo_pregunta == 'short_text' %}
+                <input 
+                    type="text" 
+                    name="pregunta_{{ pregunta.id }}" 
+                    class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                    placeholder="Respuesta corta..."
+                >
+
+            {% elif pregunta.tipo_pregunta == 'choice' %}
+                <div class="space-y-2">
+                {% for opcion in pregunta.opciones.all %}
+                    <label class="flex items-center space-x-2 p-2 bg-white border rounded-md cursor-pointer hover:bg-indigo-50 transition">
+                        <input 
+                            type="radio" 
+                            name="pregunta_{{ pregunta.id }}" 
+                            value="{{ opcion.texto_opcion }}"
+                            class="text-indigo-600 focus:ring-indigo-500"
+                        >
+                        <span>{{ opcion.texto_opcion }}</span>
+                    </label>
+                {% empty %}
+                     <p class="text-red-500 text-sm">⚠️ El administrador no ha definido opciones para esta pregunta.</p>
+                {% endfor %}
+                </div>
+            
+            {% else %}
+                <p class="text-red-500">Tipo de pregunta no soportado.</p>
+            {% endif %}
         </div>
         {% endfor %}
         
-        <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg transition">
+        <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg transition mt-6">
             Enviar Respuestas
         </button>
     </form>
