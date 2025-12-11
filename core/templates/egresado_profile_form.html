@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto my-10 p-6 bg-white shadow-2xl rounded-xl">
+    
+    {# --- TÍTULO Y DESCRIPCIÓN --- #}
+    <div class="mb-8 border-b pb-4">
+        <h2 class="text-3xl font-extrabold text-gray-900">✏️ Editar Mi Perfil de Egresado</h2>
+        <p class="mt-2 text-sm text-gray-500">
+            Actualiza tus datos de contacto y la información profesional. Los campos marcados como de solo lectura (DNI, por ejemplo) no pueden ser modificados.
+        </p>
+    </div>
+
+    {# --- MENSAJES DE ALERTA (EXITO/ERROR) --- #}
+    {% if messages %}
+        {% for message in messages %}
+            {% comment %} Adaptar las clases de Django (success, error, warning) a Tailwind {% endcomment %}
+            <div class="
+                {% if message.tags == 'success' %}
+                    bg-green-100 border-green-400 text-green-700
+                {% elif message.tags == 'error' %}
+                    bg-red-100 border-red-400 text-red-700
+                {% else %}
+                    bg-yellow-100 border-yellow-400 text-yellow-700
+                {% endif %}
+                px-4 py-3 rounded relative mb-4 border" role="alert">
+                <span class="block sm:inline">{{ message }}</span>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    {# --- FORMULARIO DE EDICIÓN --- #}
+    <form method="post" class="space-y-6">
+        {% csrf_token %}
+        
+        {# Renderiza los campos del formulario #}
+        {% for field in form %}
+            <div class="mb-4">
+                <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-gray-700">
+                    {{ field.label }}
+                    {% if field.field.required %}
+                        <span class="text-red-500">*</span>
+                    {% endif %}
+                </label>
+                
+                {# Renderiza el widget (campo de entrada, textarea, etc.) #}
+                {{ field }}
+                
+                {# Mensajes de error específicos del campo #}
+                {% if field.errors %}
+                    <p class="mt-1 text-sm text-red-600">{{ field.errors|striptags }}</p>
+                {% endif %}
+                
+                {# Texto de ayuda (si está definido en forms.py) #}
+                {% if field.help_text %}
+                    <p class="mt-1 text-xs text-gray-500">{{ field.help_text }}</p>
+                {% endif %}
+            </div>
+        {% endfor %}
+        
+        {# Botón de Guardar #}
+        <button type="submit" 
+                class="w-full px-6 py-3 border border-transparent rounded-lg shadow-sm text-lg font-medium text-white 
+                       bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 
+                       transition duration-150 ease-in-out">
+            Guardar Cambios
+        </button>
+        
+        {# Enlace para cancelar o volver #}
+        <div class="text-center mt-4">
+            <a href="{% url 'perfil' %}" class="text-sm text-gray-600 hover:text-indigo-600">
+                Cancelar y Volver al Perfil
+            </a>
+        </div>
+        
+    </form>
+</div>
+{% endblock %}

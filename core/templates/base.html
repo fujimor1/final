@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Sistema Egresados</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans">
+    
+    <nav class="bg-indigo-900 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="font-bold text-xl">🎓 UNTELS Seguimiento</div>
+            
+            <div class="flex items-center space-x-4">
+                {% if request.user.is_authenticated %}
+                    <span class="text-indigo-200 text-sm">Hola, {{ request.user.first_name }}</span>
+                    
+                    {% if request.user.is_staff %}
+                        <a href="{% url 'admin_dashboard' %}" class="hover:text-indigo-300">Panel Admin</a>
+                    {% else %}
+                        <a href="{% url 'perfil' %}" class="hover:text-indigo-300">Mi Perfil</a>
+                    {% endif %}
+
+                    <form action="{% url 'logout' %}" method="post" class="inline">
+                        {% csrf_token %}
+                        <button type="submit" class="bg-red-500 hover:bg-red-600 px-3 py-1 rounded text-sm">Salir</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}" class="bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded">Iniciar Sesión</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-4xl mx-auto mt-4 px-4">
+        {% if messages %}
+            {% for message in messages %}
+            <div class="p-4 mb-4 text-sm text-white bg-green-500 rounded-lg shadow" role="alert">
+                {{ message }}
+            </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <main class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+        {% block content %}{% endblock %}
+    </main>
+
+</body>
+</html>

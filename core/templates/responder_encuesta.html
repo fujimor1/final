@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="max-w-3xl mx-auto bg-white shadow-lg rounded-lg p-8">
+    <h1 class="text-3xl font-bold text-gray-800 mb-2">{{ encuesta.titulo }}</h1>
+    <p class="text-gray-600 mb-8">{{ encuesta.descripcion }}</p>
+    
+    <form method="post">
+        {% csrf_token %}
+        
+        {% for pregunta in encuesta.preguntas.all %}
+        <div class="mb-6">
+            <label class="block text-lg font-medium text-gray-900 mb-2">
+                {{ forloop.counter }}. {{ pregunta.texto_pregunta }}
+            </label>
+            <textarea 
+                name="pregunta_{{ pregunta.id }}" 
+                rows="3" 
+                class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                required
+            ></textarea>
+        </div>
+        {% endfor %}
+        
+        <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg transition">
+            Enviar Respuestas
+        </button>
+    </form>
+</div>
+{% endblock %}

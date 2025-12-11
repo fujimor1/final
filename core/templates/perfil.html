@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    
+    <div class="lg:col-span-1 space-y-6">
+        <div class="bg-white rounded-xl shadow-lg p-6 text-center border border-gray-100">
+            <div class="w-24 h-24 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center text-3xl font-bold mx-auto mb-4">
+                {{ egresado.nombres|slice:":1" }}{{ egresado.apellidos|slice:":1" }}
+            </div>
+            <h2 class="text-xl font-bold text-gray-800">{{ egresado.nombres }} {{ egresado.apellidos }}</h2>
+            <p class="text-gray-500 text-sm mb-4">{{ egresado.correo }}</p>
+            <span class="bg-green-100 text-green-800 text-xs font-semibold px-2.5 py-0.5 rounded">Egresado Verificado</span>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-100">
+            <div class="bg-slate-800 px-4 py-3 border-b border-slate-700">
+                <h3 class="text-white font-semibold flex items-center gap-2">
+                    🔔 Notificaciones (HU03)
+                </h3>
+            </div>
+            <div class="divide-y divide-gray-100 max-h-96 overflow-y-auto">
+                {% for noti in notificaciones %}
+                <div class="p-4 hover:bg-gray-50 transition">
+                    <p class="text-sm font-bold text-gray-800">{{ noti.titulo }}</p>
+                    <p class="text-sm text-gray-600 mt-1">{{ noti.mensaje }}</p>
+                    <p class="text-xs text-gray-400 mt-2 text-right">{{ noti.fecha_envio|date:"d M Y, H:i" }}</p>
+                </div>
+                {% empty %}
+                <div class="p-4 text-center text-gray-500 text-sm">No tienes notificaciones nuevas.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="lg:col-span-2">
+        <div class="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
+            <div class="border-b border-gray-100 px-6 py-4 bg-gray-50 flex justify-between items-center">
+                <div>
+                    <h3 class="text-lg font-bold text-gray-800">Información Laboral</h3>
+                    <p class="text-sm text-gray-500">Mantén tu perfil actualizado (HU02)</p>
+                </div>
+            </div>
+            
+            <div class="p-6">
+                <form method="post" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {% csrf_token %}
+                    
+                    <div class="col-span-1">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Empresa Actual</label>
+                        {{ form.empresa }}
+                        <p class="text-xs text-red-500 mt-1">{{ form.empresa.errors.0 }}</p>
+                    </div>
+
+                    <div class="col-span-1">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Cargo / Puesto</label>
+                        {{ form.cargo }}
+                        <p class="text-xs text-red-500 mt-1">{{ form.cargo.errors.0 }}</p>
+                    </div>
+
+                    <div class="col-span-1">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Salario Aprox. (S/.)</label>
+                        {{ form.salario }}
+                    </div>
+
+                    <div class="col-span-1">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Área Profesional</label>
+                        {{ form.area_profesional }}
+                    </div>
+
+                    <div class="col-span-1 md:col-span-2 mt-4">
+                        <button type="submit" class="w-full sm:w-auto bg-indigo-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-indigo-700 transition shadow-md flex items-center justify-center gap-2">
+                            <span>💾 Guardar Cambios</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="bg-blue-50 px-6 py-4 border-t border-blue-100">
+                <p class="text-sm text-blue-800 flex items-center gap-2">
+                    ℹ️ <strong>Nota:</strong> La actualización se refleja inmediatamente en el sistema.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
